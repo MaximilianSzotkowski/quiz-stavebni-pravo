@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Právo pro stavaře</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; background: #f0f2f5; color: #1a1a2e; }
+
+header {
+  background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+  color: white; padding: 2rem 1.5rem; text-align: center;
+}
+header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+header p  { font-size: 0.9rem; opacity: 0.7; }
+.pw { background: rgba(255,255,255,0.2); border-radius: 99px; height: 6px; margin-top: 1.2rem; overflow: hidden; }
+.pb { height: 100%; background: #e94560; border-radius: 99px; transition: width 0.4s; width: 0%; }
+.pl { font-size: 0.8rem; opacity: 0.65; margin-top: 0.4rem; }
+
+#wrap { max-width: 780px; margin: 2rem auto; padding: 0 1rem 4rem; }
+
+.card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.qn   { font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #e94560; margin-bottom: 0.5rem; }
+.qt   { font-size: 1.05rem; font-weight: 600; line-height: 1.5; margin-bottom: 1.4rem; }
+.oo   { display: flex; flex-direction: column; gap: 0.6rem; }
+
+button.opt {
+  display: flex; align-items: flex-start; gap: 0.8rem;
+  padding: 0.85rem 1rem; border: 2px solid #e8e8e8; border-radius: 10px;
+  cursor: pointer; font-size: 0.92rem; line-height: 1.4;
+  background: #fafafa; text-align: left; width: 100%;
+  font-family: inherit; color: inherit; transition: border-color 0.15s, background 0.15s;
+}
+button.opt:not([disabled]):hover { border-color: #0f3460; background: #f0f4ff; }
+button.opt .L { font-weight: 700; color: #999; min-width: 1.3rem; flex-shrink: 0; }
+button.opt.correct            { border-color: #22c55e; background: #f0fdf4; }
+button.opt.correct .L         { color: #22c55e; }
+button.opt.wrong              { border-color: #ef4444; background: #fff5f5; }
+button.opt.wrong .L           { color: #ef4444; }
+button.opt.dim                { opacity: 0.38; }
+
+.exp { margin-top: 1.1rem; padding: 0.9rem 1.1rem; border-radius: 10px; font-size: 0.88rem; line-height: 1.6; display: none; }
+.exp.show { display: block; }
+.exp.ok  { background: #f0fdf4; border-left: 4px solid #22c55e; color: #15803d; }
+.exp.bad { background: #fff5f5; border-left: 4px solid #ef4444; color: #b91c1c; }
+.exp b   { display: block; margin-bottom: 0.25rem; }
+
+.nav { display: flex; justify-content: flex-end; margin-top: 1.4rem; }
+button.nx {
+  padding: 0.65rem 1.7rem; border-radius: 8px; border: none;
+  font-size: 0.92rem; font-weight: 600; cursor: pointer;
+  background: #0f3460; color: white; font-family: inherit;
+  display: none; transition: background 0.15s;
+}
+button.nx:hover { background: #1a4a7a; }
+button.nx.show  { display: block; }
+
+/* results */
+#res { display: none; }
+.sc  { width:120px; height:120px; border-radius:50%; background:linear-gradient(135deg,#0f3460,#e94560); display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 1.2rem; color:white; }
+.sn  { font-size:2.2rem; font-weight:800; line-height:1; }
+.st  { font-size:0.82rem; opacity:0.82; }
+#res .card { text-align:center; }
+#res h2  { font-size:1.3rem; margin-bottom:0.4rem; }
+#res p   { color:#666; font-size:0.92rem; margin-bottom:1rem; }
+.grd { font-size:0.95rem; font-weight:700; padding:0.35rem 1rem; border-radius:99px; display:inline-block; margin-bottom:0.7rem; }
+.ga{background:#dcfce7;color:#15803d;} .gb{background:#dbeafe;color:#1d4ed8;}
+.gc{background:#fef9c3;color:#a16207;} .gd{background:#fee2e2;color:#b91c1c;}
+.dg { display:flex; flex-wrap:wrap; gap:0.35rem; justify-content:center; margin:1rem 0 1.5rem; }
+.dot { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.72rem; font-weight:700; color:white; }
+.dot.ok{background:#22c55e;} .dot.fail{background:#ef4444;}
+button.rst { background:linear-gradient(135deg,#0f3460,#e94560); color:white; border:none; padding:0.85rem 2.2rem; font-size:0.95rem; font-weight:600; border-radius:8px; cursor:pointer; font-family:inherit; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Právo pro stavaře — BZA001 / BZA010</h1>
+  <p>Procvičovací test · 20 otázek</p>
+  <div class="pw"><div class="pb" id="pb"></div></div>
+  <div class="pl" id="pl">Otázka 1 z 20</div>
+</header>
+<div id="wrap">
+  <div id="quiz"></div>
+  <div id="res">
+    <div class="card">
+      <div class="sc"><span class="sn" id="sn"></span><span class="st" id="st"></span></div>
+      <h2 id="rh"></h2>
+      <span class="grd" id="gl"></span>
+      <p id="rp"></p>
+      <div class="dg" id="dg"></div>
+      <button class="rst" id="rst">&#8635; Zkusit znovu</button>
+    </div>
+  </div>
+</div>
+<script>
+var Q=[
+  {q:"Jaký je rozdíl mezi pozitivním a přirozeným právem?",o:["Pozitivní právo se vztahuje pouze na fyzické osoby, přirozené na osoby právnické.","Pozitivní právo je vytvořeno lidmi (psané právo), přirozené právo existuje nezávisle na lidské vůli.","Pozitivní právo neexistuje, je to jen teoretický koncept, uplatňuje se pouze právo přirozené.","Pozitivní právo se zabývá tresty, zatímco přirozené právo smlouvami."],c:1,e:"Pozitivní právo je právo vytvořené lidmi (psané právo), zatímco přirozené právo existuje nezávisle na vůli lidí."},
+  {q:"Do jaké doby je nutné vytknout skryté vady u staveb?",o:["Do 1 roku.","Do 2 let.","Do 5 let.","Do 10 let."],c:2,e:"Skryté vady u staveb je nutné vytknout do 5 let."},
+  {q:"Na jakou maximální dobu lze zřídit právo stavby?",o:["Na 50 let.","Na 99 let.","Na 150 let.","Lze jej zřídit pouze na dobu neurčitou."],c:1,e:"Právo stavby lze sjednat vždy jen dočasně, maximálně na 99 let."},
+  {q:"Které obchodní společnosti jsou výhradně kapitálové?",o:["Společnost s ručením omezeným (s.r.o.) a akciová společnost (a.s.).","Veřejná obchodní společnost (v.o.s.) a komanditní společnost (k.s.).","Společnost s ručením omezeným (s.r.o.) a komanditní společnost (k.s.).","Žádná z uvedených, toto dělení v českém právu neexistuje."],c:0,e:"Mezi kapitálové společnosti patří s.r.o. a a.s. Osobní společnosti jsou v.o.s. a k.s."},
+  {q:"Jaká je maximální délka zkušební doby u běžného (nevedoucího) zaměstnance?",o:["Maximálně 2 měsíce.","Maximálně 3 měsíce.","Maximálně 4 měsíce.","Maximálně 6 měsíců."],c:2,e:"Zkušební doba činí maximálně 4 měsíce. U vedoucího zaměstnance to může být až 8 měsíců."},
+  {q:"Co znamená nelegální praktika označovaná jako švarcsystém?",o:["Odvádění nezdaněných zisků do daňových rájů.","Nelegální zaměstnávání formou zastření faktického pracovněprávního vztahu jinou smlouvou, kdy osoba vystupuje jako OSVČ.","Způsob ručení stavebního podnikatele za mzdy svých subdodavatelů.","Zaměstnávání nezletilých osob na staveništích."],c:1,e:"Švarcsystém je nelegální zaměstnávání zastřením pracovněprávního vztahu jinou smlouvou — OSVČ de facto pracuje v závislém postavení zaměstnance."},
+  {q:"Do jaké kategorie živností patří Provádění staveb, jejich změn a odstraňování?",o:["Živnost ohlašovací volná.","Živnost ohlašovací řemeslná.","Živnost ohlašovací vázaná.","Živnost koncesovaná."],c:2,e:"Tato činnost spadá mezi živnosti ohlašovací vázané, kde je potřeba prokázat složitější kvalifikační předpoklady."},
+  {q:"Jaká je lhůta stavebního úřadu pro vydání rozhodnutí o povolení u jednoduché stavby?",o:["Nejpozději do 15 dnů.","Nejpozději do 30 dnů.","Nejpozději do 60 dnů.","Lhůta není zákonem stanovena."],c:1,e:"Stavební úřad rozhodne nejpozději do 30 dnů u jednoduché stavby. V ostatních případech je lhůta 60 dnů."},
+  {q:"Co vyjadřuje zásada ultima ratio v trestním právu?",o:["Trestní právo má vždy přednost před ostatními právními odvětvími.","Trestní právo je krajní možnost, která nastupuje až tehdy, kdy prostředky jiných odvětví nestačí.","Každý trestný čin musí být potrestán odnětím svobody.","Povinnost zahájit stíhání u jakéhokoli porušení zákona bez výjimky."],c:1,e:"Zásada ultima ratio: trestní právo nastupuje jako poslední možnost, kdy ochrana jinými právními odvětvími již nestačí."},
+  {q:"Jakou zkratkou je označována Česká komora autorizovaných inženýrů a techniků činných ve výstavbě?",o:["ČVUT","ČKAIT","MMR","DESÚ"],c:1,e:"ČKAIT je veřejnoprávní stavovská organizace sdružující autorizované inženýry a techniky a dohlížející na výkon jejich profese."},
+  {q:"Jaký je charakteristický vztah subjektů ve veřejném právu?",o:["Smluvní volnost a nezávislost obou stran.","Vztah rovnosti mezi občanem a státem.","Vztah nadřazenosti a podřazenosti — orgán veřejné moci může autoritativně ukládat povinnosti.","Veřejné právo upravuje pouze vztahy mezi podnikateli (B2B)."],c:2,e:"Pro veřejné právo je typický vztah nadřazenosti orgánu veřejné moci a podřazenosti druhého subjektu, jemuž lze ukládat povinnosti."},
+  {q:"Jaký je hlavní rozdíl mezi služebností a reálným břemenem?",o:["Služebnost je na dobu určitou, reálné břemeno vždy na dobu neurčitou.","U služebnosti vlastník strpí nebo se zdrží (pasivita), u reálného břemene musí aktivně konat.","Služebnost lze zřídit jen k movitým věcem, reálné břemeno jen k nemovitostem.","Reálné břemeno se řídí veřejným právem, služebnost soukromým právem."],c:1,e:"Služebnost = pasivita vlastníka (strpět/zdržet se). Reálné břemeno = aktivní konání vlastníka ve prospěch oprávněného."},
+  {q:"Kdo NENÍ účastníkem řízení o povolení záměru podle stavebního zákona?",o:["Stavebník (investor).","Obec, na jejímž území má být záměr uskutečněn.","Stavební podnikatel (zhotovitel), který stavbu fyzicky provede.","Vlastník sousedního pozemku, jehož právo může být dotčeno."],c:2,e:"Zhotovitel není zákonem vymezen jako účastník stavebního řízení. Účastníky jsou stavebník, obec, vlastníci dotčených pozemků a staveb, sousedé a osoby stanovené jiným zákonem."},
+  {q:"Který orgán je statutárním orgánem a.s. při dualistickém systému?",o:["Valná hromada.","Dozorčí rada.","Představenstvo.","Jednatel."],c:2,e:"V akciové společnosti s dualistickým systémem je statutárním orgánem představenstvo. Dozorčí rada plní funkci kontrolního orgánu."},
+  {q:"Co znamená splnění podmínky bezúhonnosti pro živnostenské oprávnění?",o:["Žadatel nesmí mít žádný záznam v rejstříku trestů.","Žadatel nebyl pravomocně odsouzen pro trestný čin spáchaný úmyslně v souvislosti s podnikáním.","Žadatel nesmí mít dluhy vůči státním institucím.","Žadatel nebyl nikdy v insolvenci."],c:1,e:"Za bezúhonnou se považuje osoba, která nebyla pravomocně odsouzena pro trestný čin spáchaný úmyslně v souvislosti s podnikáním."},
+  {q:"Jaká je minimální délka výpovědní doby při skončení pracovního poměru výpovědí?",o:["Nejméně 14 dnů.","Nejméně 1 měsíc.","Nejméně 2 měsíce.","Nejméně 3 měsíce."],c:2,e:"Výpovědní doba musí činit nejméně 2 měsíce a začíná běžet prvním dnem kalendářního měsíce po doručení výpovědi."},
+  {q:"Co platí, pokud zhotovitel zjistí nutnost podstatného překročení rozpočtu sjednaného s výhradou?",o:["Má automaticky právo na zaplacení vyšší ceny po dokončení díla.","Musí bezodkladně oznámit nutnost zvýšení ceny a žádat o něj, jinak nárok zaniká.","Objednatel nesmí od smlouvy odstoupit, i když s navýšením nesouhlasí.","Nesmí požadovat žádné zvýšení ceny, rozpočet je konečný."],c:1,e:"Zhotovitel může žádat o zvýšení ceny, musí tak ale učinit bezodkladně — jinak jeho nárok zaniká."},
+  {q:"Jaká je standardní platnost stavebního povolení (povolení záměru)?",o:["1 rok od vydání rozhodnutí.","2 roky od nabytí právní moci povolení.","5 let od nabytí právní moci povolení.","10 let od vydání rozhodnutí."],c:1,e:"Povolení platí 2 roky od právní moci (nejdéle 5 let). Pokud je v této době stavba zahájena, platnost se prodlužuje na 10 let."},
+  {q:"Co znamená zásada legální licence zakotvená v Listině základních práv a svobod?",o:["Stát má právo licencovat soukromé aktivity a vybírat za ně poplatky.","Každý může činit to, co není zákonem zakázáno, a nikdo nesmí být nucen činit, co zákon neukládá.","Cizinci mohou v ČR podnikat pouze se speciální licencí.","Autorská díla lze využívat výhradně s placenou licencí."],c:1,e:"Zásada legální licence: každý může činit, co není zákonem zakázáno, a nikdo nesmí být nucen činit to, co mu zákon neukládá."},
+  {q:"Za jakých okolností je trestná samotná příprava trestného činu?",o:["Příprava je trestná u jakéhokoliv trestného činu.","Příprava není trestná nikdy, trestný může být nejdříve pokus.","Příprava je trestná jen u zvlášť závažných zločinů, a to pouze tehdy, pokud to trestní zákoník výslovně stanoví.","Příprava je trestná pouze u trestných činů proti majetku."],c:2,e:"Příprava trestného činu je trestná jen u zvlášť závažných zločinů, a to pouze tehdy, když to trestní zákoník u příslušného činu explicitně stanoví."}
+];
+
+var L=["a","b","c","d"],N=Q.length,cur=0,score=0,answered=[],results=[];
+
+function mk(tag,cls,text){
+  var e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(text!==undefined) e.textContent=text;
+  return e;
+}
+
+function buildCard(i){
+  var q=Q[i];
+  var card=mk("div","card");
+  card.id="c"+i;
+  card.style.display=(i===0)?"block":"none";
+  card.appendChild(mk("div","qn","Otázka "+(i+1)+" z "+N));
+  card.appendChild(mk("div","qt",q.q));
+  var oo=mk("div","oo");
+  oo.id="o"+i;
+  for(var j=0;j<q.o.length;j++){
+    var btn=document.createElement("button");
+    btn.className="opt";
+    btn.setAttribute("data-q",i);
+    btn.setAttribute("data-o",j);
+    var lspan=mk("span","L",L[j]+")");
+    var tspan=mk("span","",q.o[j]);
+    btn.appendChild(lspan);
+    btn.appendChild(tspan);
+    oo.appendChild(btn);
+  }
+  card.appendChild(oo);
+  var exp=mk("div","exp");
+  exp.id="e"+i;
+  var eb=mk("b","");
+  eb.id="et"+i;
+  var es=mk("span","");
+  es.id="es"+i;
+  exp.appendChild(eb);
+  exp.appendChild(es);
+  card.appendChild(exp);
+  var nav=mk("div","nav");
+  var nx=mk("button","nx",(i<N-1)?"Další otázka \u2192":"Zobrazit výsledky");
+  nx.id="n"+i;
+  nx.setAttribute("data-qi",i);
+  nav.appendChild(nx);
+  card.appendChild(nav);
+  return card;
+}
+
+function initQuiz(){
+  var qEl=document.getElementById("quiz");
+  qEl.innerHTML="";
+  answered=[];results=[];cur=0;score=0;
+  for(var i=0;i<N;i++) qEl.appendChild(buildCard(i));
+  document.getElementById("res").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  updateP();
+}
+
+document.getElementById("quiz").addEventListener("click",function(e){
+  var t=e.target;
+  while(t && t.id!=="quiz"){
+    if(t.tagName==="BUTTON" && t.className.indexOf("opt")!==-1){
+      answer(parseInt(t.getAttribute("data-q")),parseInt(t.getAttribute("data-o")));
+      return;
+    }
+    if(t.tagName==="BUTTON" && t.className.indexOf("nx")!==-1){
+      nextQ(parseInt(t.getAttribute("data-qi")));
+      return;
+    }
+    t=t.parentNode;
+  }
+});
+
+document.getElementById("rst").addEventListener("click",function(){
+  initQuiz();
+  window.scrollTo(0,0);
+});
+
+function answer(qi,chosen){
+  if(answered[qi]) return;
+  answered[qi]=true;
+  var ok=(chosen===Q[qi].c);
+  if(ok) score++;
+  results[qi]=ok;
+  var btns=document.getElementById("o"+qi).querySelectorAll(".opt");
+  for(var i=0;i<btns.length;i++){
+    btns[i].disabled=true;
+    if(i===Q[qi].c) btns[i].classList.add("correct");
+    else if(i===chosen&&!ok) btns[i].classList.add("wrong");
+    else btns[i].classList.add("dim");
+  }
+  var exp=document.getElementById("e"+qi);
+  exp.classList.add("show",ok?"ok":"bad");
+  exp.classList.add(ok?"ok":"bad");
+  document.getElementById("et"+qi).textContent=ok?"\u2713 Správně!":"\u2717 Špatně.";
+  document.getElementById("es"+qi).textContent=Q[qi].e;
+  document.getElementById("n"+qi).classList.add("show");
+}
+
+function nextQ(qi){
+  document.getElementById("c"+qi).style.display="none";
+  if(qi+1<N){
+    document.getElementById("c"+(qi+1)).style.display="block";
+    cur=qi+1; updateP(); window.scrollTo(0,0);
+  } else {
+    showRes();
+  }
+}
+
+function updateP(){
+  document.getElementById("pb").style.width=((cur/N)*100)+"%";
+  document.getElementById("pl").textContent="Otázka "+(cur+1)+" z "+N;
+}
+
+function showRes(){
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("res").style.display="block";
+  window.scrollTo(0,0);
+  document.getElementById("sn").textContent=score;
+  document.getElementById("st").textContent="/ "+N;
+  var p=score/N,g,cls,h,sub;
+  if(p>=0.9){g="Výborně (1)";cls="ga";h="Skvělý výsledek!";sub="Látku máš výborně zvládnutou. Gratulujeme!";}
+  else if(p>=0.75){g="Chvalitebně (2)";cls="gb";h="Velmi dobrý výsledek!";sub="Pár věcí k dočtení zbývá, ale základ máš pevný.";}
+  else if(p>=0.55){g="Dobře (3)";cls="gc";h="Dobrý výsledek.";sub="Zopakuj si označená témata a bude to!";}
+  else{g="Nedostatečně (5)";cls="gd";h="Je třeba se více učit.";sub="Projdi si přednáškové slidy a zkus to znovu.";}
+  var gl=document.getElementById("gl");
+  gl.textContent=g; gl.className="grd "+cls;
+  document.getElementById("rh").textContent=h;
+  document.getElementById("rp").textContent=sub;
+  var dg=document.getElementById("dg");
+  dg.innerHTML="";
+  for(var i=0;i<results.length;i++){
+    var d=mk("div","dot "+(results[i]?"ok":"fail"),i+1);
+    d.title="Otázka "+(i+1)+": "+(results[i]?"správně":"špatně");
+    dg.appendChild(d);
+  }
+}
+
+initQuiz();
+</script>
+</body>
+</html>
